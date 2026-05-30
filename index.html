@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מחלק שמירות</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    input[type="time"],
+    input[type="date"],
+    textarea {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-size: 1rem;
+      padding: 10px 12px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    input[type="time"]:focus,
+    input[type="date"]:focus,
+    textarea:focus {
+      border-color: #3b82f6;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.6;
+    }
+
+    textarea::placeholder { color: #475569; }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+      margin-bottom: 10px;
+    }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-copy {
+      background: #22c55e;
+      color: white;
+    }
+    .btn-copy:hover { background: #16a34a; }
+    .btn-copy:active { transform: scale(0.98); }
+    .btn-copy.copied { background: #15803d; }
+
+    .output-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 0.95rem;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 14px;
+      min-height: 60px;
+      color: #e2e8f0;
+      direction: rtl;
+    }
+
+    .output-card { display: none; }
+    .output-card.visible { display: block; }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #3b82f6;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .error {
+      color: #f87171;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .error.visible { display: block; }
+
+    @media (max-width: 400px) {
+      .row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🪖 מחלק שמירות</h1>
+  <p class="subtitle">חלוקה שווה ופלט מוכן לוואטסאפ</p>
+
+  <div class="card">
+    <div class="section-title">⏰ טווח שמירה</div>
+
+    <div class="row">
+      <div class="field">
+        <label>תאריך</label>
+        <input type="date" id="date" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>שעת התחלה</label>
+        <input type="time" id="start" value="00:00" />
+      </div>
+      <div class="field">
+        <label>שעת סיום</label>
+        <input type="time" id="end" value="06:00" />
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:8px">👥 שמות השומרים</div>
+    <textarea id="names" placeholder="כל שם בשורה נפרדת:
+דוד כהן
+יוסי לוי
+משה ישראלי
+אבי מזרחי"></textarea>
+    <div class="error" id="error"></div>
+
+    <div style="margin-top:16px">
+      <button class="btn btn-primary" onclick="calculate()">חשב חלוקה</button>
+    </div>
+  </div>
+
+  <div class="card output-card" id="outputCard">
+    <div class="section-title">📋 תוצאה</div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="output-box" id="output"></div>
+
+    <button class="btn btn-copy" id="copyBtn" onclick="copyText()">העתק לוואטסאפ</button>
+  </div>
+
+  <script>
+    // set today's date by default
+    const dateInput = document.getElementById('date');
+    const today = new Date();
+    dateInput.value = today.toISOString().split('T')[0];
+
+    function parseTime(str) {
+      const [h, m] = str.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function formatTime(totalMinutes) {
+      const h = Math.floor(((totalMinutes % 1440) + 1440) % 1440 / 60);
+      const m = ((totalMinutes % 1440) + 1440) % 1440 % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatDuration(minutes) {
+      const h = Math.floor(minutes / 60);
+      const m = minutes % 60;
+      if (h === 0) return `${m} דק'`;
+      if (m === 0) return `${h} שע'`;
+      return `${h}:${String(m).padStart(2, '0')} שע'`;
+    }
+
+    function formatDate(dateStr) {
+      const [y, mo, d] = dateStr.split('-');
+      return `${d}/${mo}/${y}`;
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error');
+      el.textContent = msg;
+      el.classList.add('visible');
+    }
+
+    function clearError() {
+      document.getElementById('error').classList.remove('visible');
+    }
+
+    function calculate() {
+      clearError();
+
+      const startStr = document.getElementById('start').value;
+      const endStr = document.getElementById('end').value;
+      const namesRaw = document.getElementById('names').value;
+      const dateStr = document.getElementById('date').value;
+
+      const names = namesRaw
+        .split('\n')
+        .map(n => n.trim())
+        .filter(n => n.length > 0);
+
+      if (names.length === 0) {
+        showError('יש להכניס לפחות שומר אחד.');
+        return;
+      }
+
+      let startMin = parseTime(startStr);
+      let endMin = parseTime(endStr);
+
+      // support overnight shifts (e.g. 22:00 → 04:00)
+      if (endMin <= startMin) endMin += 1440;
+
+      const totalMin = endMin - startMin;
+
+      if (totalMin <= 0) {
+        showError('שעת הסיום חייבת להיות אחרי שעת ההתחלה.');
+        return;
+      }
+
+      const baseShift = Math.floor(totalMin / names.length);
+      const remainder = totalMin % names.length;
+
+      // build shifts — distribute remainder minutes to first guards (1 extra min each)
+      const shifts = [];
+      let cursor = startMin;
+      for (let i = 0; i < names.length; i++) {
+        const duration = baseShift + (i < remainder ? 1 : 0);
+        const shiftStart = cursor;
+        const shiftEnd = cursor + duration;
+        shifts.push({ name: names[i], start: shiftStart, end: shiftEnd, duration });
+        cursor = shiftEnd;
+      }
+
+      // format WhatsApp output
+      const dateFormatted = dateStr ? formatDate(dateStr) : '';
+      const header = `🪖 *רשימת שמירות${dateFormatted ? ' — ' + dateFormatted : ''}*\n`;
+      const divider = '──────────────────\n';
+
+      let lines = header + divider;
+      shifts.forEach(s => {
+        lines += `🕐 ${formatTime(s.start)} – ${formatTime(s.end)}   👤 ${s.name}\n`;
+      });
+      lines += divider;
+      lines += `⏱ סה"כ ${formatDuration(totalMin)} | ${names.length} שומרים | ${formatDuration(baseShift)}${remainder ? '+' : ''} לאחד`;
+
+      document.getElementById('output').textContent = lines;
+
+      // stats
+      document.getElementById('stats').innerHTML = `
+        <div class="stat">
+          <div class="stat-value">${names.length}</div>
+          <div class="stat-label">שומרים</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${formatDuration(totalMin)}</div>
+          <div class="stat-label">סה"כ</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${formatDuration(baseShift)}${remainder ? '+' : ''}</div>
+          <div class="stat-label">לאדם</div>
+        </div>
+      `;
+
+      const card = document.getElementById('outputCard');
+      card.classList.add('visible');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'העתק לוואטסאפ';
+      btn.classList.remove('copied');
+    }
+
+    function copyText() {
+      const text = document.getElementById('output').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '✅ הועתק!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'העתק לוואטסאפ';
+          btn.classList.remove('copied');
+        }, 2500);
+      });
+    }
+  </script>
+</body>
+</html>
